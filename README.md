@@ -4,16 +4,16 @@
 
 ## Install
 
-`make-mate` is in alpha and isn't on PyPI yet. With [uv](https://docs.astral.sh/uv/) and a Rust toolchain (1.88 or newer), install from a checkout:
+Install the alpha from [PyPI](https://pypi.org/project/make-mate/) with [uv](https://docs.astral.sh/uv/):
 
 ```sh
-git clone https://github.com/Singletoned/make-mate.git
-cd make-mate
-uv tool install .
+uv tool install make-mate
 mate --version
 ```
 
-If you already use Cargo, run `cargo install --path . --locked` from the checkout instead. Make sure GNU Make is available as `make` on your `PATH`. The initial wheel targets are Linux x86-64 and macOS on Apple Silicon; Windows isn't tested.
+Prebuilt wheels are available for Linux x86-64 (glibc 2.28+) and macOS 11+ on Apple Silicon. You still need GNU Make available as `make` on your `PATH`.
+
+To build from source, clone the repository and run `cargo install --path . --locked` from the checkout with Rust 1.88 or newer. Windows is not tested.
 
 ## Try it
 
