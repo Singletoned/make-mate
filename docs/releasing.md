@@ -19,7 +19,7 @@
 
 ## Cut a release
 
-Install Python 3.11+ and [the GitHub CLI](https://cli.github.com/), and authenticate with `gh auth login`. Ensure `release.yml` is already on `origin/main` before the first release.
+Install Python 3.11+, [the GitHub CLI](https://cli.github.com/), and the Pi coding assistant (`pi`). Authenticate with `gh auth login` and configure Pi with a working model. Ensure `release.yml` is already on `origin/main` before the first release.
 
 From `main`, run:
 
@@ -29,7 +29,7 @@ mate release 0.1.15
 make release VERSION=0.1.15
 ```
 
-The command prepares the requested version from committed `main` in a temporary worktree. It updates `Cargo.toml`, `Cargo.lock`, and `pyproject.toml` if needed; it doesn't make a version commit when the requested version is already set. After local checks pass, write the release notes in the tag editor. The command pushes `main` and the annotated tag atomically, then waits for the matching GitHub Actions run.
+The command prepares the requested version from committed `main` in a temporary worktree. It updates `Cargo.toml`, `Cargo.lock`, and `pyproject.toml` if needed; it doesn't make a version commit when the requested version is already set. After local checks pass, Pi drafts the release notes from the README and the commits since the previous release tag (or the full history for the first release). Review or edit the draft in Git's tag editor. To cancel, exit the editor with an error. The command pushes `main` and the annotated tag atomically, then waits for the matching GitHub Actions run. If Pi fails or returns no notes, nothing is tagged or pushed.
 
 [`release.yml`](../.github/workflows/release.yml) rebuilds and tests both wheels, publishes them to PyPI, and creates a GitHub release with the same wheels and tag notes. If publishing succeeds but the GitHub release step fails, rerun only the failed job. Don't move a published tag or try to replace a published wheel; cut a new version if you need to change the artifacts.
 
