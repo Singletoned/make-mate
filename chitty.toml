@@ -1,0 +1,11 @@
+format = 1
+prefix = "TASK"
+project = "make-mate"
+chitty_version = "0.14.0"
+workflow = "tickets"
+autocommit = true
+
+# autoformat = "taidy format" # run on every written task file
+
+# "move" keeps completed task files in the archive; "delete" removes them
+archive = "move"
