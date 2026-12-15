@@ -19,7 +19,7 @@ test: ## run tests
 	cargo test
 ```
 
-When `.PHONY` targets are present, `mate` prefers them for completion so file targets and build artifacts do not clutter the menu.
+When `.PHONY` targets are present, `mate` lists and completes only those targets so helpers and build artifacts do not clutter the menu. Targets starting with `_` are hidden from listing and target-name completion even if they are `.PHONY`; they can still be run directly.
 
 ## Descriptions
 

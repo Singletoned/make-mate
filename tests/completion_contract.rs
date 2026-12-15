@@ -3,6 +3,7 @@ use std::process::{Command, Output};
 
 const BASIC_FIXTURE: &str = "tests/fixtures/basic/Makefile";
 const PHONY_FILTER_FIXTURE: &str = "tests/fixtures/phony-filter/Makefile";
+const HIDDEN_FIXTURE: &str = "tests/fixtures/hidden-targets/Makefile";
 
 fn mate(args: &[&str]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_mate"))
@@ -83,6 +84,33 @@ fn prefers_phony_targets_over_file_targets() {
 }
 
 #[test]
+fn lists_and_completes_only_public_targets() {
+    let listing = mate(&["-f", HIDDEN_FIXTURE, "--list"]);
+    assert!(listing.status.success(), "stderr: {}", stderr(&listing));
+    assert_eq!(stdout(&listing), "test  run tests\n");
+    let completion = mate(&["-f", HIDDEN_FIXTURE, "--complete", "--", ""]);
+    assert!(
+        completion.status.success(),
+        "stderr: {}",
+        stderr(&completion)
+    );
+    assert_eq!(stdout(&completion), "test\trun tests\n");
+    let prefix = mate(&["-f", HIDDEN_FIXTURE, "--complete", "--", "_g"]);
+    assert_eq!(stdout(&prefix), "");
+}
+
+#[test]
+fn hidden_targets_remain_runnable_and_complete_arguments() {
+    for (target, expected) in [("_guard", "guard\n"), ("helper", "helper\n")] {
+        let output = mate(&["-f", HIDDEN_FIXTURE, target]);
+        assert!(output.status.success(), "stderr: {}", stderr(&output));
+        assert_eq!(stdout(&output), expected);
+    }
+    let output = mate(&["-f", HIDDEN_FIXTURE, "--complete", "--", "_guard", ""]);
+    assert_eq!(stdout(&output), "<value>\n");
+}
+
+#[test]
 fn completes_declared_argument_placeholders() {
     let output = mate(&["-f", BASIC_FIXTURE, "--complete", "--", "release", ""]);
 
@@ -117,6 +145,7 @@ fn prints_makefile_syntax_guidance() {
     assert!(output.status.success(), "stderr: {}", stderr(&output));
     let stdout = stdout(&output);
     assert!(stdout.contains("# mate Makefile syntax"));
+    assert!(stdout.contains("Targets starting with `_` are hidden"));
     assert!(stdout.contains("# args: version target?=all"));
     assert!(stdout.contains("make release VERSION=1.2.3 TARGET=all"));
     assert!(stdout.contains("mate new \"Post title\""));
@@ -129,6 +158,7 @@ fn prints_llm_guidance() {
     assert!(output.status.success(), "stderr: {}", stderr(&output));
     let stdout = stdout(&output);
     assert!(stdout.contains("# mate guidance for coding agents and LLMs"));
+    assert!(stdout.contains("Targets starting with `_` are hidden"));
     assert!(stdout.contains("Use `mate --list`"));
     assert!(stdout.contains("mate idea \"Rough thought\""));
     assert!(stdout.contains("plain make"));

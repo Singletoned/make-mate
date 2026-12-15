@@ -69,6 +69,7 @@ impl std::error::Error for MateError {}
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Target {
     pub name: String,
+    pub public: bool,
     pub description: Option<String>,
     pub arguments: Vec<Argument>,
 }
@@ -243,6 +244,7 @@ Declare human-facing tasks as .PHONY targets:
     	cargo test
 
 mate prefers .PHONY targets for listing and completion when they are present.
+Targets starting with `_` are hidden from listing and target-name completion.
 
 ## Descriptions
 
@@ -300,6 +302,7 @@ mate is an easier make wrapper. Generate Makefiles that still work with plain ma
 ## Authoring rules
 
 - Prefer simple .PHONY task targets for human-facing commands.
+- Targets starting with `_` are hidden from listing and target-name completion.
 - Add `target: ## short description` for every public task.
 - Put `# args:` directly above a target when positional arguments are useful.
 - Use ordinary make variables in recipes: $(VERSION), $(TARGET), $(ENV), etc.
@@ -395,8 +398,8 @@ fn find_makefile() -> Result<PathBuf, MateError> {
 
 pub fn load_targets(makefile: &Path) -> Result<BTreeMap<String, Target>, MateError> {
     let metadata = parse_makefile_metadata(makefile)?;
-    let discovered = discover_make_targets(makefile);
-    let mut target_names = discovered;
+    let (mut target_names, phony_targets) = discover_make_targets(makefile);
+    target_names.extend(phony_targets.iter().cloned());
     target_names.extend(metadata.keys().cloned());
 
     let mut targets = BTreeMap::new();
@@ -405,6 +408,8 @@ pub fn load_targets(makefile: &Path) -> Result<BTreeMap<String, Target>, MateErr
         targets.insert(
             name.clone(),
             Target {
+                public: !name.starts_with('_')
+                    && (phony_targets.is_empty() || phony_targets.contains(&name)),
                 name,
                 description: metadata_target.and_then(|target| target.description.clone()),
                 arguments: metadata_target.map_or_else(Vec::new, |target| target.arguments.clone()),
@@ -444,7 +449,11 @@ pub fn parse_metadata(content: &str) -> BTreeMap<String, Target> {
             continue;
         }
 
-        if trimmed.starts_with('.') {
+        if trimmed.starts_with('.')
+            || ["export ", "unexport ", "override ", "define "]
+                .iter()
+                .any(|prefix| trimmed.starts_with(prefix))
+        {
             pending_arguments.clear();
             continue;
         }
@@ -454,7 +463,11 @@ pub fn parse_metadata(content: &str) -> BTreeMap<String, Target> {
             continue;
         };
 
-        if target_part.contains('=') || target_part.contains('%') || target_part.trim().is_empty() {
+        if rest.starts_with('=')
+            || target_part.contains('=')
+            || target_part.contains('%')
+            || target_part.trim().is_empty()
+        {
             pending_arguments.clear();
             continue;
         }
@@ -472,6 +485,7 @@ pub fn parse_metadata(content: &str) -> BTreeMap<String, Target> {
                 name.to_string(),
                 Target {
                     name: name.to_string(),
+                    public: true,
                     description: description.clone(),
                     arguments: pending_arguments.clone(),
                 },
@@ -507,7 +521,7 @@ fn parse_arguments(arguments: &str) -> Vec<Argument> {
         .collect()
 }
 
-fn discover_make_targets(makefile: &Path) -> BTreeSet<String> {
+fn discover_make_targets(makefile: &Path) -> (BTreeSet<String>, BTreeSet<String>) {
     let Ok(output) = Command::new("make")
         .arg("-pRrq")
         .arg("-f")
@@ -517,14 +531,14 @@ fn discover_make_targets(makefile: &Path) -> BTreeSet<String> {
         .stderr(Stdio::null())
         .output()
     else {
-        return BTreeSet::new();
+        return (BTreeSet::new(), BTreeSet::new());
     };
 
     let stdout = String::from_utf8_lossy(&output.stdout);
     parse_make_database_targets(&stdout)
 }
 
-pub fn parse_make_database_targets(database: &str) -> BTreeSet<String> {
+pub fn parse_make_database_targets(database: &str) -> (BTreeSet<String>, BTreeSet<String>) {
     let mut explicit_targets = BTreeSet::new();
     let mut phony_targets = BTreeSet::new();
     let mut in_files_section = false;
@@ -562,11 +576,7 @@ pub fn parse_make_database_targets(database: &str) -> BTreeSet<String> {
         }
     }
 
-    if phony_targets.is_empty() {
-        explicit_targets
-    } else {
-        phony_targets
-    }
+    (explicit_targets, phony_targets)
 }
 
 fn parse_phony_prerequisites(rest: &str) -> impl Iterator<Item = String> + '_ {
@@ -684,6 +694,7 @@ fn list_target_lines_for_width(targets: &BTreeMap<String, Target>, width: usize)
     let width = width.max(LIST_MIN_WIDTH);
     let rows = targets
         .values()
+        .filter(|target| target.public)
         .map(|target| {
             (
                 target_command_signature(target),
@@ -785,7 +796,7 @@ fn completion_candidates(targets: &BTreeMap<String, Target>, words: &[String]) -
     if words.len() == 1 && !targets.contains_key(*target_word) {
         return targets
             .values()
-            .filter(|target| target.name.starts_with(target_word))
+            .filter(|target| target.public && target.name.starts_with(target_word))
             .map(target_line)
             .collect();
     }
@@ -854,7 +865,11 @@ fn completion_words(words: &[String]) -> Vec<&str> {
 }
 
 fn target_lines(targets: &BTreeMap<String, Target>) -> Vec<String> {
-    targets.values().map(target_line).collect()
+    targets
+        .values()
+        .filter(|target| target.public)
+        .map(target_line)
+        .collect()
 }
 
 fn target_line(target: &Target) -> String {
@@ -908,6 +923,17 @@ mod tests {
     }
 
     #[test]
+    fn ignores_assignments_and_directives_when_parsing_metadata() {
+        let metadata = parse_metadata(
+            "BAZ := 3\nexport FOO := 1\noverride X := 2\nunexport Y := 3\ndefine Z := 4\ntest: ## run\n",
+        );
+        assert_eq!(
+            metadata.keys().map(String::as_str).collect::<Vec<_>>(),
+            vec!["test"]
+        );
+    }
+
+    #[test]
     fn ignores_recipe_lines_when_parsing_metadata() {
         let metadata = parse_metadata(
             "publish: ## publish generated files\n\ttool sync output/ \"scheme://bucket/path/\" \\\n\t\t--header \"name: value\"\n\t@echo \"Generated URL: https://example.invalid/output/index.html\"\n",
@@ -943,7 +969,7 @@ mod tests {
 
     #[test]
     fn parses_make_database_targets() {
-        let targets = parse_make_database_targets(
+        let (targets, phony) = parse_make_database_targets(
             "# Files\nall:\n#  Implicit rule search has not been done.\n%.o: %.c\n.PHONY: all test\ntest:\nMakefile:\n# Finished Make data base\n",
         );
 
@@ -952,23 +978,32 @@ mod tests {
         assert!(!targets.contains(".PHONY"));
         assert!(!targets.contains("%.o"));
         assert!(!targets.contains("Makefile"));
+        assert_eq!(
+            phony,
+            BTreeSet::from(["all".to_string(), "test".to_string()])
+        );
     }
 
     #[test]
     fn prefers_phony_targets_when_present() {
-        let targets = parse_make_database_targets(
+        let (targets, phony) = parse_make_database_targets(
             "# Files\n.PHONY: test release\nbuild/output.txt:\nrelease:\ntest:\n# Finished Make data base\n",
         );
 
         assert!(targets.contains("release"));
         assert!(targets.contains("test"));
         assert!(!targets.contains("build/output.txt"));
+        assert_eq!(
+            phony,
+            BTreeSet::from(["release".to_string(), "test".to_string()])
+        );
     }
 
     #[test]
     fn falls_back_to_explicit_targets_without_phony_entries() {
-        let targets =
+        let (targets, phony) =
             parse_make_database_targets("# Files\nbuild:\nrelease:\n# Finished Make data base\n");
+        assert!(phony.is_empty());
 
         assert!(targets.contains("build"));
         assert!(targets.contains("release"));
@@ -987,6 +1022,7 @@ mod tests {
             "publish".to_string(),
             Target {
                 name: "publish".to_string(),
+                public: true,
                 description: Some("run a task with enough words to wrap cleanly".to_string()),
                 arguments: vec![
                     Argument {
