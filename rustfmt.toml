@@ -1,0 +1,2 @@
+# taidy runs rustfmt directly, which does not read the edition from Cargo.toml.
+edition = "2024"
