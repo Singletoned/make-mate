@@ -1,6 +1,6 @@
 ---
 title: 'Naming rules: docs/naming.md and --llm'
-status: todo
+status: done
 labels:
   - docs
 difficulty: low
@@ -36,8 +36,28 @@ Out of scope: renaming make-mate's own Makefile targets (it has `fmt`, `help`, `
 
 ## Acceptance Criteria
 
-- [ ] `prints_llm_guidance` in `tests/completion_contract.rs` asserts that `mate --llm` output contains the full text of `docs/naming.md` (read the file in the test) and the URL `https://github.com/Singletoned/make-mate/blob/main/docs/naming.md`.
-- [ ] `README.md` links to `docs/naming.md`.
+- [x] `prints_llm_guidance` in `tests/completion_contract.rs` asserts that `mate --llm` output contains the full text of `docs/naming.md` (read the file in the test) and the URL `https://github.com/Singletoned/make-mate/blob/main/docs/naming.md`.
+- [x] `README.md` links to `docs/naming.md`.
+
+## Plan
+
+Write the shared naming guide, embed it in agent guidance with its URL, link and format it, and extend the CLI contract test; run project checks and commit.
+
+## Notes
+
+### 2026-12-15T13:24:08Z brisk-ginger-adder
+
+The guidance contract test failed on stdout.contains(&naming) when the embedded print was removed, and passed with it restored. make taidy failed on existing Rust 2024 let chains; unrelated partial formatter changes were reverted and a separate improvement suggested. make fmt succeeded.
+
+### 2026-12-15T13:25:49Z jolly-fawn-jay
+
+Reviewed: Naming guidance matches the requested rules and is embedded before the compatibility section; Makefile includes it in taidy. `make check` and `make test` pass.
+1: pass - `cargo test --test completion_contract prints_llm_guidance` passes; independently removing the embedded print failed on `stdout.contains(&naming)`, and removing the URL failed on its URL assertion.
+2: pass - `README.md` links to `docs/naming.md` in the `mate --llm` sentence.
+
+## Summary
+
+Added shared target naming rules, embedded them in agent guidance with the canonical URL, linked the guide from the README, and extended the CLI contract test. make test, make check, and make fmt pass; make taidy fails on existing Rust 2024 syntax and was reported separately.
 
 ## History
 
@@ -50,3 +70,13 @@ Out of scope: renaming make-mate's own Makefile targets (it has `fmt`, `help`, `
 - 2026-12-15T11:19:18Z zesty-dusky-yellowhammer: changed description
 - 2026-12-15T11:19:21Z zesty-dusky-yellowhammer planning → todo
 - 2026-12-15T11:20:16Z zesty-dusky-yellowhammer: renumbered from TASK-P8W48P
+- 2026-12-15T13:23:03Z brisk-ginger-adder todo → doing
+- 2026-12-15T13:23:04Z brisk-ginger-adder: ran work with agent_command
+- 2026-12-15T13:23:13Z brisk-ginger-adder: wrote the plan
+- 2026-12-15T13:24:08Z brisk-ginger-adder: changed notes
+- 2026-12-15T13:24:13Z brisk-ginger-adder: changed summary
+- 2026-12-15T13:24:13Z brisk-ginger-adder: changed owner
+- 2026-12-15T13:24:13Z brisk-ginger-adder doing → review
+- 2026-12-15T13:25:19Z jolly-fawn-jay: ran review with agent_command
+- 2026-12-15T13:25:49Z jolly-fawn-jay: changed notes; ticked acceptance criteria
+- 2026-12-15T13:25:49Z jolly-fawn-jay review → done
