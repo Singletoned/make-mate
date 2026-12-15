@@ -29,6 +29,23 @@ fn stderr(output: &Output) -> String {
 }
 
 #[test]
+fn named_assignment_overrides_default_in_make() {
+    let output = mate(&[
+        "-f",
+        "tests/fixtures/named-args/Makefile",
+        "share",
+        "acme",
+        "RUN=abc",
+    ]);
+    assert!(output.status.success(), "stderr: {}", stderr(&output));
+    assert!(
+        stdout(&output).contains("run=abc"),
+        "stdout: {}",
+        stdout(&output)
+    );
+}
+
+#[test]
 fn completes_targets_from_fixture_makefile() {
     let output = mate(&["-f", BASIC_FIXTURE, "--complete", "--", ""]);
 

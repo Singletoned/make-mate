@@ -41,7 +41,7 @@ mate greet 'Ada Lovelace'
 make greet NAME='Ada Lovelace' GREETING=Hello
 ```
 
-Both print `Hello, Ada Lovelace!`. You can list and complete tasks in existing Makefiles without adding metadata. Use `##` for descriptions and `# args:` for positional arguments. See the [Makefile conventions](docs/conventions.md), or run `mate --makefile-syntax` for a quick reference and `mate --llm` for coding-agent guidance.
+Both print `Hello, Ada Lovelace!`. A named assignment such as `GREETING=Hi` overrides a declared argument. You can list and complete tasks in existing Makefiles without adding metadata. Use `##` for descriptions and `# args:` for positional arguments. See the [Makefile conventions](docs/conventions.md), or run `mate --makefile-syntax` for a quick reference and `mate --llm` for coding-agent guidance.
 
 Only use `mate` with Makefiles you trust: listing and completion ask GNU Make to read the file, which can evaluate expressions such as `$(shell ...)`.
 

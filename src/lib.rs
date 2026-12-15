@@ -626,13 +626,16 @@ pub fn build_invocation(
     }
 
     for (index, declaration) in target.arguments.iter().enumerate() {
+        let name = make_variable_name(&declaration.name);
         if let Some(value) = positional_arguments.get(index) {
-            variables.push(format!("{}={value}", make_variable_name(&declaration.name)));
+            variables.push(format!("{name}={value}"));
+        } else if raw_arguments.iter().any(|word| {
+            word.split_once('=')
+                .is_some_and(|(assigned, _)| assigned == name)
+        }) {
+            continue;
         } else if let Some(default) = &declaration.default {
-            variables.push(format!(
-                "{}={default}",
-                make_variable_name(&declaration.name)
-            ));
+            variables.push(format!("{name}={default}"));
         } else if declaration.required {
             return Err(MateError::MissingArgument {
                 target: target.name.clone(),
@@ -901,6 +904,46 @@ fn run_make(makefile: &Path, invocation: &MakeInvocation) -> Result<i32, MateErr
 #[cfg(test)]
 mod tests {
     use super::*;
+    use proptest::prelude::*;
+
+    proptest! {
+        #[test]
+        fn named_assignment_overrides_declared_argument(
+            names in proptest::collection::btree_set("[a-z][a-z0-9]{0,5}", 1..8),
+            selection in any::<usize>(),
+            value in "[a-z=0-9]{0,12}",
+            defaulted in any::<bool>(),
+        ) {
+            let names: Vec<_> = names.into_iter().collect();
+            let chosen = selection % names.len();
+            let declarations = names.iter().enumerate().map(|(index, name)| {
+                if index > chosen || (index == chosen && defaulted) {
+                    format!("{name}?=fallback")
+                } else {
+                    name.clone()
+                }
+            }).collect::<Vec<_>>().join(" ");
+            let metadata = parse_metadata(&format!("# args: {declarations}\nrun:\n"));
+            let variable = make_variable_name(&names[chosen]);
+            let assignment = format!("{variable}={value}");
+            let mut arguments = vec!["positional".to_string(); chosen];
+            arguments.push(assignment.clone());
+            let invocation = build_invocation(&metadata, "run", &arguments);
+            prop_assert!(invocation.is_ok(), "{invocation:?}");
+            let invocation = invocation.unwrap();
+            let last = invocation.variables.iter().rev().find(|word| {
+                word.split_once('=').is_some_and(|(name, _)| name == variable)
+            });
+            prop_assert_eq!(last, Some(&assignment));
+        }
+    }
+
+    #[test]
+    fn accepts_named_required_argument() {
+        let metadata = parse_metadata("# args: version\nrelease:\n");
+        let invocation = build_invocation(&metadata, "release", &["VERSION=1.2.3".into()]).unwrap();
+        assert_eq!(invocation.variables, ["VERSION=1.2.3"]);
+    }
 
     #[test]
     fn parses_descriptions_and_arguments() {
