@@ -13,8 +13,10 @@ check = "make check" # validate the ticket worktree before the agent starts
 agent_command = "pi -p --no-extensions {prompt}"
 # Same as plinth: a different model reads tickets cold.
 cold_read_command = "pi -p --no-extensions --no-skills --model openai-codex/gpt-6.1-terra --tools read,bash {prompt}"
+
 work_model = "openai-codex/gpt-6.1-terra" # used when agent_command names no model
 review_model = "openai-codex/gpt-6.1-terra" # used when agent_command names no model
+# rebase_model = "provider/model" # rebase model; used only when agent_command names no model
 
 # "move" keeps completed task files in the archive; "delete" removes them
 archive = "move"
