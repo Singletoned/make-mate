@@ -1,6 +1,6 @@
 ---
 title: List only public targets in mate --list
-status: todo
+status: done
 labels:
   - bug
 difficulty: low
@@ -33,9 +33,30 @@ Out of scope: lines inside `define` ... `endef` bodies, `::=` (macOS make 3.81 r
 
 ## Acceptance Criteria
 
-- [ ] A unit test in the `tests` module of `src/lib.rs` shows `parse_metadata` on text with `BAZ := 3`, `export FOO := 1`, `override X := 2` and `test: ## run` returns only `test`.
-- [ ] A new fixture `tests/fixtures/hidden-targets/Makefile` has `.PHONY: test _guard`, `export FOO := 1`, a non-phony `helper:` with a recipe and a phony `_guard:` with a recipe. A test in `tests/completion_contract.rs` shows `mate -f <fixture> --list` lists only `test`, and `mate -f <fixture> --complete -- ""` offers `test` and none of `export`, `FOO`, `helper`, `_guard`.
-- [ ] `prints_makefile_syntax_guidance` and `prints_llm_guidance` in `tests/completion_contract.rs` assert the output says targets starting with `_` are hidden. Regression tests: a new test in `tests/completion_contract.rs` that `mate -f <fixture> _guard` and `mate -f <fixture> helper` each run their recipe and exit 0; `prefers_phony_targets_over_file_targets`; the tests in `src/lib.rs`.
+- [x] A unit test in the `tests` module of `src/lib.rs` shows `parse_metadata` on text with `BAZ := 3`, `export FOO := 1`, `override X := 2` and `test: ## run` returns only `test`.
+- [x] A new fixture `tests/fixtures/hidden-targets/Makefile` has `.PHONY: test _guard`, `export FOO := 1`, a non-phony `helper:` with a recipe and a phony `_guard:` with a recipe. A test in `tests/completion_contract.rs` shows `mate -f <fixture> --list` lists only `test`, and `mate -f <fixture> --complete -- ""` offers `test` and none of `export`, `FOO`, `helper`, `_guard`.
+- [x] `prints_makefile_syntax_guidance` and `prints_llm_guidance` in `tests/completion_contract.rs` assert the output says targets starting with `_` are hidden. Regression tests: a new test in `tests/completion_contract.rs` that `mate -f <fixture> _guard` and `mate -f <fixture> helper` each run their recipe and exit 0; `prefers_phony_targets_over_file_targets`; the tests in `src/lib.rs`.
+
+## Plan
+
+Add failing parser and CLI regression tests, retain all discovered targets while marking public ones from the phony set, filter presentation only, and update guidance. Run formatting and project checks.
+
+## Notes
+
+### 2026-12-15T13:15:11Z quick-ebony-badger
+
+Before the fix, parser test returned assignment words, listing test exposed FOO, export, helper and _guard, and both guidance tests failed on the missing hidden-target sentence.
+
+### 2026-12-15T13:17:44Z quick-silver-falcon
+
+Reviewed: Public filtering, direct invocation, completion and guidance verified; `cargo test` and `make check` pass.
+1: pass - Parser unit test passes; on the merge base it failed with BAZ, FOO, X, Y, Z and directive names in addition to test.
+2: pass - Fixture and CLI test pass; on the merge base the listing test failed with FOO, _guard, export and helper; `cargo run -- -f <fixture> --complete -- ''` also offered those names.
+3: pass - Both guidance tests pass and each failed on the merge base for the missing hidden-target wording. Direct invocation, argument completion, phony preference and library regression tests pass in `cargo test`.
+
+## Summary
+
+Public target listing and name completion now respect phony declarations and hide underscore-prefixed targets; hidden targets remain runnable and complete arguments. Parser ignores assignment and directive lines. Added fixture, regression coverage and guidance. cargo test and make check pass.
 
 ## History
 
@@ -45,3 +66,13 @@ Out of scope: lines inside `define` ... `endef` bodies, `::=` (macOS make 3.81 r
 - 2026-12-15T11:20:12Z zesty-dusky-yellowhammer: changed description
 - 2026-12-15T11:20:12Z zesty-dusky-yellowhammer planning → todo
 - 2026-12-15T11:20:16Z zesty-dusky-yellowhammer: renumbered from TASK-B9MZX9
+- 2026-12-15T13:14:22Z quick-ebony-badger todo → doing
+- 2026-12-15T13:14:23Z quick-ebony-badger: ran work with agent_command
+- 2026-12-15T13:14:36Z quick-ebony-badger: wrote the plan
+- 2026-12-15T13:15:11Z quick-ebony-badger: changed notes
+- 2026-12-15T13:15:53Z quick-ebony-badger: changed summary
+- 2026-12-15T13:15:53Z quick-ebony-badger: changed owner
+- 2026-12-15T13:15:53Z quick-ebony-badger doing → review
+- 2026-12-15T13:16:59Z quick-silver-falcon: ran review with agent_command
+- 2026-12-15T13:17:44Z quick-silver-falcon: changed notes; ticked acceptance criteria
+- 2026-12-15T13:17:44Z quick-silver-falcon review → done
