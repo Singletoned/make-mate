@@ -62,10 +62,6 @@ Install Bash, zsh, and fish to run the shell integration tests. Useful commands:
 
 ```sh
 make check
-make test
-make smoke
-cargo fmt --check
-cargo clippy --locked --all-targets -- -D warnings
 ```
 
 See [releasing](docs/releasing.md) for the wheel build and release process.

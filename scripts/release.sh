@@ -79,10 +79,8 @@ if version != current:
 PY
 
 # cargo check also refreshes Cargo.lock if the package version changed.
+cargo check
 make check
-cargo fmt --check
-cargo clippy --locked --all-targets -- -D warnings
-cargo test --locked
 if ! git diff --quiet -- Cargo.toml Cargo.lock pyproject.toml; then
 	git add Cargo.toml Cargo.lock pyproject.toml
 	git commit -m "Release $version"
