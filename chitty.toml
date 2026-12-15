@@ -9,3 +9,6 @@ autocommit = true
 
 # "move" keeps completed task files in the archive; "delete" removes them
 archive = "move"
+
+# Same as plinth: a different model reads tickets cold.
+cold_read_command = "pi -p --no-extensions --no-skills --model openai-codex/gpt-6.1-terra --tools read,bash {prompt}"
