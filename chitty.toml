@@ -4,21 +4,25 @@ project = "make-mate"
 chitty_version = "0.14.0"
 workflow = "runner"
 autocommit = true
-# review = true
+review = true
 
 # autoformat = "taidy format" # run on every written task file
-# setup = "make install" # project install command; needed for the runner
-# check = "make check" # project check command; needed for the runner
-# agent_command = "pi -p {prompt}" # start one agent session (e.g. claude -p {prompt}); can come from ~/.config/chitty/config.toml
+# Build in the worktree only: `make install-dev` would replace the global `mate`.
+setup = "cargo build --locked"
+check = "make check" # validate the ticket worktree before the agent starts
+agent_command = "pi -p --no-extensions {prompt}"
 # Same as plinth: a different model reads tickets cold.
 cold_read_command = "pi -p --no-extensions --no-skills --model openai-codex/gpt-6.1-terra --tools read,bash {prompt}"
-
-# work_model = "provider/model" # work model; used only when agent_command names no model
-# review_model = "provider/model" # review model; used only when agent_command names no model
-# rebase_model = "provider/model" # rebase model; used only when agent_command names no model
+work_model = "openai-codex/gpt-6.1-terra" # used when agent_command names no model
+review_model = "openai-codex/gpt-6.1-terra" # used when agent_command names no model
 
 # "move" keeps completed task files in the archive; "delete" removes them
 archive = "move"
 
 [agent_commands]
 # named alternatives chosen with chitty run --agent <name>
+
+[plan_commands]
+start = "claude --model opus --permission-mode bypassPermissions --disallowedTools 'Bash(git push *)' --session-id {session} -p {prompt}"
+resume = "claude --model opus --permission-mode bypassPermissions --disallowedTools 'Bash(git push *)' --resume {session} -p {prompt}"
+join = "claude --model opus --permission-mode bypassPermissions --disallowedTools 'Bash(git push *)' --resume {session}"
