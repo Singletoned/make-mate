@@ -178,6 +178,10 @@ fn prints_llm_guidance() {
     assert!(stdout.contains("Targets starting with `_` are hidden"));
     assert!(stdout.contains("Use `mate --list`"));
     assert!(stdout.contains("mate idea \"Rough thought\""));
+    let naming = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/docs/naming.md"))
+        .expect("read naming guidance");
+    assert!(stdout.contains(&naming));
+    assert!(stdout.contains("https://github.com/Singletoned/make-mate/blob/main/docs/naming.md"));
     assert!(stdout.contains("plain make"));
 }
 

@@ -21,7 +21,7 @@ fmt: ## format source files
 	cargo fmt
 
 taidy: ## format and lint supported project files with taidy
-	taidy Cargo.toml pyproject.toml src/main.rs src/lib.rs Makefile README.md PROJECT.md docs/conventions.md docs/completion.md tests/completion_contract.rs tests/shell_completion.rs tests/fixtures/basic/Makefile tests/fixtures/phony-filter/Makefile
+	taidy Cargo.toml pyproject.toml src/main.rs src/lib.rs Makefile README.md PROJECT.md docs/conventions.md docs/completion.md docs/naming.md tests/completion_contract.rs tests/shell_completion.rs tests/fixtures/basic/Makefile tests/fixtures/phony-filter/Makefile
 
 build: ## build the CLI
 	cargo build --bin mate

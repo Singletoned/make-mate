@@ -334,6 +334,12 @@ mate is an easier make wrapper. Generate Makefiles that still work with plain ma
 - Use `mate --version` when verifying an installed development build.
 - Invoke tasks as `mate target arg1 arg2`; mate converts positional args into make variables.
 - Quote positional args with spaces, for example `mate new "Post title"` or `mate idea "Rough thought"`.
+"#
+    );
+    print!("{}", include_str!("../docs/naming.md"));
+    println!(
+        r#"
+https://github.com/Singletoned/make-mate/blob/main/docs/naming.md
 
 ## Compatibility principle
 
