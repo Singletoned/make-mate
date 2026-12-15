@@ -1,6 +1,6 @@
 ---
 title: Rename Makefile targets to naming palette
-status: todo
+status: done
 labels:
   - chore
 difficulty: low
@@ -42,6 +42,28 @@ Out of scope: CI workflow steps in `.github/workflows/`, which call `cargo` dire
 - [ ] In a throwaway `git worktree`, bump `version` in `Cargo.toml` and `pyproject.toml` without touching `Cargo.lock`, then run the lines of `scripts/release.sh` from the unlocked `cargo check` through `make check`: they pass. Do not tag or push.
 - [ ] `rg -n '(make|mate) (help|list|syntax|llm|version|completion|fmt|taidy|package|install-dev|smoke)\b' Makefile README.md AGENTS.md docs scripts` finds nothing.
 
+## Plan
+
+Rename and consolidate the Makefile targets, update release and development callers, then verify the target list, default dry run, full checks, and a version bump in a disposable worktree.
+
+## Notes
+
+### 2026-12-15T13:27:30Z open-silver-stoat
+
+The existing taidy recipe fails on Rust 2024 let chains because its rustfmt invocation uses an older edition; it also rewrote unrelated files. Restored those formatter changes; cargo fmt itself succeeds.
+
+### 2026-12-15T13:29:41Z sunny-ginger-toad
+
+Reviewed: Target rename and release workflow meet the criteria.
+1: pass - `mate --list` lists exactly the 11 requested targets with descriptions.
+2: pass - `make check` succeeds; `make -n` prints clippy, test and all six requested smoke commands.
+3: pass - In a detached worktree, bumped both manifests from 0.1.15 to 0.1.16 without editing Cargo.lock; `cargo check && make check` succeeded. Worktree removed.
+4: pass - The specified `rg` command returned no matches.
+
+## Summary
+
+Renamed and consolidated Makefile targets and updated development and release callers. Verified target listing, default dry run, make check, stale references, and an isolated version bump followed by cargo check and make check. Existing taidy recipe fails on Rust 2024 let chains; reported separately.
+
 ## History
 
 - 2026-12-15T11:24:49Z zesty-dusky-yellowhammer → planning
@@ -62,3 +84,13 @@ Out of scope: CI workflow steps in `.github/workflows/`, which call `cargo` dire
 - 2026-12-15T11:27:03Z zesty-dusky-yellowhammer cold-read → planning
 - 2026-12-15T11:27:07Z zesty-dusky-yellowhammer planning → todo
 - 2026-12-15T11:27:07Z zesty-dusky-yellowhammer: renumbered from TASK-V3DNZR
+- 2026-12-15T13:26:55Z open-silver-stoat todo → doing
+- 2026-12-15T13:26:56Z open-silver-stoat: ran work with agent_command
+- 2026-12-15T13:27:09Z open-silver-stoat: wrote the plan
+- 2026-12-15T13:27:30Z open-silver-stoat: changed notes
+- 2026-12-15T13:27:53Z open-silver-stoat: changed summary
+- 2026-12-15T13:27:55Z open-silver-stoat: changed owner
+- 2026-12-15T13:27:55Z open-silver-stoat doing → review
+- 2026-12-15T13:29:01Z sunny-ginger-toad: ran review with agent_command
+- 2026-12-15T13:29:41Z sunny-ginger-toad: changed notes
+- 2026-12-15T13:29:41Z sunny-ginger-toad review → done
