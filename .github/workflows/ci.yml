@@ -68,6 +68,16 @@ jobs:
           cargo clippy --locked --all-targets -- -D warnings
       - name: Run tests
         run: cargo test --locked
+      - name: Rewrite relative README links for PyPI
+        run: |
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            link_ref="$GITHUB_REF_NAME"
+          else
+            link_ref="main"
+          fi
+          python scripts/rewrite_readme_links.py rewrite README.md \
+            --repo "$GITHUB_REPOSITORY" \
+            --ref "$link_ref"
       - name: Build release wheel
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1
         with:
@@ -76,6 +86,8 @@ jobs:
           manylinux: ${{ matrix.manylinux }}
           command: build
           args: --release --locked --out dist
+      - name: Verify wheel README links
+        run: python scripts/rewrite_readme_links.py verify-wheel dist/*.whl
       - name: Smoke-test installed wheel
         run: |
           python -m venv "$RUNNER_TEMP/mate-venv"
