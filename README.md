@@ -1,6 +1,25 @@
 # make-mate
 
+[![CI](https://img.shields.io/github/actions/workflow/status/singletoned/make-mate/ci.yml?branch=main&label=CI)](https://github.com/singletoned/make-mate/actions/workflows/ci.yml) [![PyPI version](https://img.shields.io/pypi/v/make-mate)](https://pypi.org/project/make-mate/) [![MIT licence](https://img.shields.io/badge/license-MIT-blue)](https://github.com/singletoned/make-mate/blob/main/LICENSE)
+
 `mate` adds task discovery, completion, and positional arguments to Makefiles. It's a thin wrapper around GNU Make: your teammates can keep using plain `make` without installing anything new.
+
+For example, given this `Makefile` (with a tab before the recipe):
+
+```make
+.PHONY: greet
+
+# args: name greeting?=Hello
+greet: ## greet someone
+	@printf '%s, %s!\n' "$(GREETING)" "$(NAME)"
+```
+
+```console
+$ mate --list
+greet <name> [greeting=Hello]  greet someone
+$ mate greet Ada
+Hello, Ada!
+```
 
 ## Install
 
@@ -13,28 +32,11 @@ mate --version
 
 Prebuilt wheels are available for Linux x86-64 (glibc 2.28+) and macOS 11+ on Apple Silicon. You still need GNU Make available as `make` on your `PATH`.
 
-To build from source, clone the repository and run `cargo install --path . --locked` from the checkout with Rust 1.88 or newer. Windows is not tested.
+To build from source, clone the repository and run `cargo install --path . --locked` from the checkout with Rust 1.88 or newer. Windows is not tested. See [GitHub Releases](https://github.com/singletoned/make-mate/releases) for release notes.
 
 ## Try it
 
-In a scratch directory, save this as `Makefile` (use a tab before the recipe):
-
-```make
-.PHONY: greet
-
-# args: name greeting?=Hello
-greet: ## greet someone
-	@printf '%s, %s!\n' "$(GREETING)" "$(NAME)"
-```
-
-Discover tasks and their arguments:
-
-```console
-$ mate --list
-greet <name> [greeting=Hello]  greet someone
-```
-
-Run the task either way:
+Save the example above as `Makefile` in a scratch directory. Run the task with either `mate` or plain `make`:
 
 ```sh
 mate greet 'Ada Lovelace'
