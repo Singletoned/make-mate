@@ -1,6 +1,6 @@
 ---
 title: 'Project metadata: one summary, author, lowercase URLs'
-status: to-plan
+status: planning
 labels:
   - docs
   - untestable
@@ -59,3 +59,4 @@ Waiting on Ed's answer to the alpha question; cold-read once that is settled.
 - 2026-12-17T19:33:20Z kind-yellow-crane: changed notes
 - 2026-12-17T19:33:20Z kind-yellow-crane planning → to-plan
 - 2026-12-17T19:33:50Z kind-yellow-crane: renumbered from TASK-RSSCMP
+- 2026-12-17T19:49:34Z kind-yellow-crane to-plan → planning
