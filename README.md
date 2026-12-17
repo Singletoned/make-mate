@@ -1,10 +1,10 @@
 # make-mate
 
-`mate` adds task discovery, tab completion, and positional arguments to the Makefile you already have. It's a thin wrapper around GNU Make: your teammates can keep using plain `make` without installing anything new.
+`mate` adds task discovery, completion, and positional arguments to Makefiles. It's a thin wrapper around GNU Make: your teammates can keep using plain `make` without installing anything new.
 
 ## Install
 
-Install the alpha from [PyPI](https://pypi.org/project/make-mate/) with [uv](https://docs.astral.sh/uv/):
+Install from [PyPI](https://pypi.org/project/make-mate/) with [uv](https://docs.astral.sh/uv/):
 
 ```sh
 uv tool install make-mate
