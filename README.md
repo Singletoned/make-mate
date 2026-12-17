@@ -60,7 +60,7 @@ Type `mate ` and press Tab in your example directory. See [shell setup](docs/com
 
 ## Development
 
-Install Bash, zsh, and fish to run the shell integration tests. Useful commands:
+Install Bash, zsh, and fish to run the shell integration tests. Run every check a change must pass with:
 
 ```sh
 make check
