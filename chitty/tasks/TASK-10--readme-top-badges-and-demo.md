@@ -1,6 +1,6 @@
 ---
 title: 'README top: badges and demo'
-status: todo
+status: done
 labels:
   - docs
   - untestable
@@ -25,8 +25,28 @@ Out of scope: the opening sentence and the "alpha" wording (TASK-9), and other R
 
 ## Acceptance Criteria
 
-- [ ] The demo's command output matches a real run of the shown commands with the current `mate` against the Makefile the demo shows (prompts excluded).
-- [ ] Each new image and link URL resolves (`curl -sfL -o /dev/null <url>` exits 0), and each badge image's text shows its intended value (CI status, current PyPI version, MIT), not a shields.io error such as "not found" or "missing".
+- [x] The demo's command output matches a real run of the shown commands with the current `mate` against the Makefile the demo shows (prompts excluded).
+- [x] Each new image and link URL resolves (`curl -sfL -o /dev/null <url>` exits 0), and each badge image's text shows its intended value (CI status, current PyPI version, MIT), not a shields.io error such as "not found" or "missing".
+
+## Plan
+
+Add linked CI, PyPI and licence badges and a concise real-run demo; streamline the existing walkthrough, link release notes, and verify the transcript and URLs.
+
+## Notes
+
+### 2026-12-17T20:25:35Z upbeat-amber-gannet
+
+Verified the demo with cargo build --locked and target/debug/mate in a scratch directory. All new URLs returned success; badge values were passing, v0.1.15 and MIT.
+
+### 2026-12-17T20:27:09Z upbeat-bronze-falcon
+
+Reviewed: README demo and badges meet the ticket.
+1: pass - Built with `cargo build --locked`, extracted the shown Makefile and ran `mate --list` and `mate greet Ada`; output matches the transcript exactly.
+2: pass - `curl -sfL` returned 0 for all seven new image and link URLs; badge SVG titles show CI: passing, pypi: v0.1.15 and license: MIT. The PyPI JSON API reports version 0.1.15.
+
+## Summary
+
+Added linked CI, PyPI and MIT badges, a verified short demo, and a release notes link; streamlined the existing walkthrough.
 
 ## History
 
@@ -48,3 +68,12 @@ Out of scope: the opening sentence and the "alpha" wording (TASK-9), and other R
 - 2026-12-17T19:33:16Z kind-yellow-crane cold-read → planning
 - 2026-12-17T19:33:20Z kind-yellow-crane planning → todo
 - 2026-12-17T19:33:50Z kind-yellow-crane: renumbered from TASK-TTP3HX
+- 2026-12-17T20:24:41Z upbeat-amber-gannet todo → doing
+- 2026-12-17T20:24:50Z upbeat-amber-gannet: ran work with agent_command
+- 2026-12-17T20:25:04Z upbeat-amber-gannet: wrote the plan
+- 2026-12-17T20:25:35Z upbeat-amber-gannet: changed notes, summary
+- 2026-12-17T20:25:39Z upbeat-amber-gannet: changed owner
+- 2026-12-17T20:25:39Z upbeat-amber-gannet doing → review
+- 2026-12-17T20:26:46Z upbeat-bronze-falcon: ran review with agent_command
+- 2026-12-17T20:27:09Z upbeat-bronze-falcon: changed notes; ticked acceptance criteria
+- 2026-12-17T20:27:09Z upbeat-bronze-falcon review → done
