@@ -1,10 +1,9 @@
 ---
 title: 'GitHub About box: summary, homepage, topics'
-status: todo
+status: done
 labels:
   - epic:public-repo
   - untestable
-  - owner:human
 depends_on:
   - TASK-9
 created: 2026-12-17
@@ -28,7 +27,14 @@ gh repo edit singletoned/make-mate \
 
 ## Acceptance Criteria
 
-- [ ] `gh repo view singletoned/make-mate --json description,homepageUrl,repositoryTopics` shows the `pyproject.toml` description, the PyPI homepage and the topics above.
+- [x] `gh repo view singletoned/make-mate --json description,homepageUrl,repositoryTopics` shows the `pyproject.toml` description, the PyPI homepage and the topics above.
+
+## Notes
+
+### 2026-12-17T20:34:07Z human
+
+Reviewed:
+1: pass - ran the ticket's `gh repo edit` at Ed's request on 2026-12-17; `gh repo view singletoned/make-mate --json description,homepageUrl,repositoryTopics` shows the `pyproject.toml` description, the PyPI homepage and all seven topics.
 
 ## History
 
@@ -37,3 +43,7 @@ gh repo edit singletoned/make-mate \
 - 2026-12-17T19:31:00Z kind-yellow-crane: replaced notes; changed title, labels, owner, dependencies, description, acceptance criteria
 - 2026-12-17T19:33:21Z kind-yellow-crane backlog → todo
 - 2026-12-17T19:33:50Z kind-yellow-crane: renumbered from TASK-K9D2G4
+- 2026-12-17T20:34:06Z kind-yellow-crane: changed owner; ticked acceptance criteria
+- 2026-12-17T20:34:06Z kind-yellow-crane todo → review
+- 2026-12-17T20:34:07Z human: changed notes
+- 2026-12-17T20:34:07Z human review → done
