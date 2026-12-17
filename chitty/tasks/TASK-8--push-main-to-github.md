@@ -1,9 +1,8 @@
 ---
 title: Push main to GitHub
-status: todo
+status: review
 labels:
   - epic:public-repo
-  - owner:human
 created: 2026-12-17
 moved_from: TASK-MGJXZK
 ---
@@ -20,7 +19,7 @@ git push origin main
 
 ## Acceptance Criteria
 
-- [ ] `git fetch && git rev-list --count origin/main..main` prints `0`.
+- [x] `git fetch && git rev-list --count origin/main..main` prints `0`.
 
 ## History
 
@@ -29,3 +28,5 @@ git push origin main
 - 2026-12-17T19:31:00Z kind-yellow-crane: replaced notes; changed title, labels, owner, description, acceptance criteria
 - 2026-12-17T19:33:20Z kind-yellow-crane backlog → todo
 - 2026-12-17T19:33:50Z kind-yellow-crane: renumbered from TASK-MGJXZK
+- 2026-12-17T19:52:35Z kind-yellow-crane: changed owner; ticked acceptance criteria
+- 2026-12-17T19:52:35Z kind-yellow-crane todo → review
