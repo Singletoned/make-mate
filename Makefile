@@ -7,7 +7,7 @@ install: ## install the current checkout as the local mate command
 
 format: ## format source and supported project files
 	cargo fmt
-	taidy Cargo.toml pyproject.toml src/main.rs src/lib.rs Makefile README.md PROJECT.md docs/conventions.md docs/completion.md docs/naming.md tests/completion_contract.rs tests/shell_completion.rs tests/fixtures/basic/Makefile tests/fixtures/phony-filter/Makefile
+	taidy Cargo.toml pyproject.toml src/main.rs src/lib.rs Makefile README.md docs/project.md docs/conventions.md docs/completion.md docs/naming.md tests/completion_contract.rs tests/shell_completion.rs tests/fixtures/basic/Makefile tests/fixtures/phony-filter/Makefile
 
 lint: ## check formatting and lint all Rust targets
 	cargo fmt --check
