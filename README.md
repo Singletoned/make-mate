@@ -4,6 +4,8 @@
 
 `mate` adds task discovery, tab completion, and positional arguments to Makefiles. It's a thin, zero-dependency Rust wrapper around GNU Make: your teammates can keep using plain `make` without installing anything.
 
+![mate demo](docs/demo.gif)
+
 ```make
 .PHONY: greet
 
