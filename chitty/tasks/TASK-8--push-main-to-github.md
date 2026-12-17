@@ -1,0 +1,31 @@
+---
+title: Push main to GitHub
+status: todo
+labels:
+  - epic:public-repo
+  - owner:human
+created: 2026-12-17
+moved_from: TASK-MGJXZK
+---
+
+## Description
+
+On 2026-12-17, local `main` was 20 commits ahead of `origin/main`, so GitHub shows code older than the v0.1.15 release on PyPI. The unpushed commits include the release workflow fix (c7e6dc8). The `v0.1.15` tag is already on GitHub.
+
+Pushing is a person's call. From the main checkout:
+
+```sh
+git push origin main
+```
+
+## Acceptance Criteria
+
+- [ ] `git fetch && git rev-list --count origin/main..main` prints `0`.
+
+## History
+
+- 2026-12-17T19:30:05Z kind-yellow-crane → backlog
+- 2026-12-17T19:30:05Z kind-yellow-crane: changed notes
+- 2026-12-17T19:31:00Z kind-yellow-crane: replaced notes; changed title, labels, owner, description, acceptance criteria
+- 2026-12-17T19:33:20Z kind-yellow-crane backlog → todo
+- 2026-12-17T19:33:50Z kind-yellow-crane: renumbered from TASK-MGJXZK
