@@ -1,6 +1,6 @@
 ---
 title: 'Project metadata: one summary, author, lowercase URLs'
-status: todo
+status: done
 labels:
   - docs
   - untestable
@@ -31,17 +31,44 @@ Out of scope: the GitHub About box (TASK-7 sets it from this summary), README ba
 
 ## Acceptance Criteria
 
-- [ ] `description` in `pyproject.toml` and `Cargo.toml` is the same string, 80 characters or fewer, and the README's opening sentence, with Markdown removed, begins with it.
-- [ ] `pyproject.toml` `authors` is `[{ name = "Ed Singleton" }]` and `Cargo.toml` `authors` is `["Ed Singleton"]`.
-- [ ] `Repository` and `Issues` in `pyproject.toml` and `repository` in `Cargo.toml` are `https://github.com/singletoned/make-mate` (plus `/issues` for `Issues`).
-- [ ] `make check` and `make build` pass.
-- [ ] `rg -ni alpha README.md docs pyproject.toml Cargo.toml` finds nothing, and `pyproject.toml` has the `Development Status :: 4 - Beta` classifier.
+- [x] `description` in `pyproject.toml` and `Cargo.toml` is the same string, 80 characters or fewer, and the README's opening sentence, with Markdown removed, begins with it.
+- [x] `pyproject.toml` `authors` is `[{ name = "Ed Singleton" }]` and `Cargo.toml` `authors` is `["Ed Singleton"]`.
+- [x] `Repository` and `Issues` in `pyproject.toml` and `repository` in `Cargo.toml` are `https://github.com/singletoned/make-mate` (plus `/issues` for `Issues`).
+- [x] `make check` and `make build` pass.
+- [x] `rg -ni alpha README.md docs pyproject.toml Cargo.toml` finds nothing, and `pyproject.toml` has the `Development Status :: 4 - Beta` classifier.
 
 ## Questions
 
 - [x] Should make-mate stop calling itself alpha? A: drop "alpha" from the README and move the classifier to `Development Status :: 4 - Beta` (recommended: it is released, documented and in daily use, and "alpha" puts off people reading a CV). B: keep the alpha wording until a 1.0.
 
   A (Ed, 2026-12-17): drop alpha, move to Beta.
+
+## Plan
+
+Align both package descriptions, authors, repository URLs and release maturity with the README; run the requested checks and build, then hand off for review.
+
+## Notes
+
+### 2026-12-17T20:21:28Z friendly-lilac-falcon
+
+Decided: summary wording -> mate adds task discovery, completion, and positional arguments to Makefiles. It captures the existing opening in fewer than 80 characters.
+
+### 2026-12-17T20:22:08Z friendly-lilac-falcon
+
+make format removed final newlines from three Makefiles; included its mechanical changes and suggested a fix to taidy. The TOML formatter warns that Cargo package.authors is deprecated, but the ticket explicitly requires it.
+
+### 2026-12-17T20:23:33Z plucky-violet-badger
+
+Reviewed: Metadata and documentation match the requested changes.
+1: pass - Compared both descriptions and README opening; the shared sentence is 75 characters.
+2: pass - Inspected both TOML author fields.
+3: pass - Inspected all three lowercase repository URLs.
+4: pass - `make check` and `make build` passed.
+5: pass - `rg -ni alpha README.md docs pyproject.toml Cargo.toml` returned no matches; inspected the Beta classifier.
+
+## Summary
+
+Aligned package and README summaries, author, lowercase repository URLs and beta status. Metadata assertions, alpha search, make check and make build passed; make format also produced mechanical Makefile changes.
 
 ## History
 
@@ -62,3 +89,11 @@ Out of scope: the GitHub About box (TASK-7 sets it from this summary), README ba
 - 2026-12-17T19:50:00Z kind-yellow-crane: cold read
 - 2026-12-17T19:50:00Z kind-yellow-crane cold-read → planning
 - 2026-12-17T19:50:07Z kind-yellow-crane planning → todo
+- 2026-12-17T20:21:03Z friendly-lilac-falcon todo → doing
+- 2026-12-17T20:21:17Z friendly-lilac-falcon: ran work with agent_command
+- 2026-12-17T20:21:28Z friendly-lilac-falcon: changed notes; wrote the plan
+- 2026-12-17T20:22:08Z friendly-lilac-falcon: changed owner, notes, summary
+- 2026-12-17T20:22:08Z friendly-lilac-falcon doing → review
+- 2026-12-17T20:23:14Z plucky-violet-badger: ran review with agent_command
+- 2026-12-17T20:23:33Z plucky-violet-badger: changed notes; ticked acceptance criteria
+- 2026-12-17T20:23:33Z plucky-violet-badger review → done
