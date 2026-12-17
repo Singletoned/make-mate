@@ -1,6 +1,6 @@
 ---
 title: Push main to GitHub
-status: review
+status: done
 labels:
   - epic:public-repo
 created: 2026-12-17
@@ -21,6 +21,13 @@ git push origin main
 
 - [x] `git fetch && git rev-list --count origin/main..main` prints `0`.
 
+## Notes
+
+### 2026-12-17T19:52:45Z human
+
+Reviewed:
+1: pass - pushed at Ed's request on 2026-12-17 (5fc4640); `git rev-list --count origin/main..main` prints 0, and CI passed on the push.
+
 ## History
 
 - 2026-12-17T19:30:05Z kind-yellow-crane → backlog
@@ -30,3 +37,5 @@ git push origin main
 - 2026-12-17T19:33:50Z kind-yellow-crane: renumbered from TASK-MGJXZK
 - 2026-12-17T19:52:35Z kind-yellow-crane: changed owner; ticked acceptance criteria
 - 2026-12-17T19:52:35Z kind-yellow-crane todo → review
+- 2026-12-17T19:52:45Z human: changed notes
+- 2026-12-17T19:52:45Z human review → done
