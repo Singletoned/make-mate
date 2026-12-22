@@ -33,9 +33,8 @@ test-smoke: ## run quick local smoke checks
 build: ## build Python wheels with maturin
 	maturin build
 
-# args: version
-release: ## check, tag, and publish the specified version
-	sh scripts/release.sh "$${VERSION:-}"
+release: ## publish the next version and install it locally
+	sh scripts/release.sh
 
 clean: ## remove build artifacts
 	cargo clean

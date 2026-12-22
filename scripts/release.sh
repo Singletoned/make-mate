@@ -1,17 +1,9 @@
 #!/bin/sh
 set -eu
 
-usage() {
-	echo 'release: provide a version as X.Y.Z (mate release X.Y.Z or make release VERSION=X.Y.Z)' >&2
-	exit 1
-}
+INSTALL_ATTEMPTS=30
+INSTALL_RETRY_SECONDS=10
 
-version=${1:-}
-case "$version" in
-*[!0-9.]*) usage ;;
-esac
-printf '%s\n' "$version" | grep -Eq '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$' || usage
-tag="v$version"
 root=$(git rev-parse --show-toplevel)
 cd "$root"
 if [ "$(git branch --show-current)" != main ]; then
@@ -23,10 +15,15 @@ if ! git merge-base --is-ancestor origin/main main; then
 	echo 'release: main has not caught up with origin/main; update it first' >&2
 	exit 1
 fi
-if git show-ref --verify --quiet "refs/tags/$tag"; then
-	echo "release: $tag already exists" >&2
+latest_tag=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-version:refname | head -n 1)
+if [ -n "$latest_tag" ] && [ "$(git rev-parse "$latest_tag^{commit}")" = "$(git rev-parse main)" ]; then
+	echo "release: nothing to release; main is already tagged $latest_tag" >&2
 	exit 1
 fi
+command -v uv >/dev/null || {
+	echo 'release: install uv to install the published version' >&2
+	exit 1
+}
 command -v gh >/dev/null || {
 	echo 'release: install the GitHub CLI (gh)' >&2
 	exit 1
@@ -49,34 +46,9 @@ if [ ! -f .github/workflows/release.yml ]; then
 	exit 1
 fi
 
-python3 - "$version" <<'PY'
-import re
-import sys
-import tomllib
-from pathlib import Path
-
-version = sys.argv[1]
-files = [(Path("Cargo.toml"), "package"), (Path("pyproject.toml"), "project")]
-versions = [tomllib.loads(path.read_text())[section]["version"] for path, section in files]
-if versions[0] != versions[1]:
-    raise SystemExit("release: Cargo and Python versions differ; reconcile them first")
-current = versions[0]
-if tuple(map(int, version.split("."))) < tuple(map(int, current.split("."))):
-    raise SystemExit(f"release: {version} is older than the current version {current}")
-if version != current:
-    for path, section in files:
-        text = path.read_text()
-        start = text.index(f"[{section}]\n")
-        end = text.find("\n[", start + 1)
-        if end == -1:
-            end = len(text)
-        updated, count = re.subn(
-            r'^version\s*=\s*"[^"\n]+"$', f'version = "{version}"', text[start:end], flags=re.M
-        )
-        if count != 1:
-            raise SystemExit(f"release: expected one version line in {path} [{section}]")
-        path.write_text(text[:start] + updated + text[end:])
-PY
+version=$(python3 scripts/set_release_version.py "$latest_tag")
+tag="v$version"
+echo "release: preparing $tag" >&2
 
 # cargo check also refreshes Cargo.lock if the package version changed.
 cargo check
@@ -122,6 +94,20 @@ if [ "$(git branch --show-current)" != main ] || ! git merge --ff-only "$tag"; t
 	echo "release: couldn't fast-forward local main; reconcile it with origin/main separately" >&2
 fi
 
+install_published() {
+	# A new version can take a moment to appear in the PyPI index.
+	install_attempt=1
+	until uv tool install --force --refresh-package make-mate "make-mate==$version"; do
+		if [ "$install_attempt" -ge "$INSTALL_ATTEMPTS" ]; then
+			echo "release: $tag was published but not installed; run: uv tool install --force make-mate==$version" >&2
+			exit 1
+		fi
+		install_attempt=$((install_attempt + 1))
+		sleep "$INSTALL_RETRY_SECONDS"
+	done
+	"$(uv tool dir --bin)/mate" --version
+}
+
 # GitHub can take a moment to register the workflow for a freshly pushed tag.
 attempt=0
 while [ "$attempt" -lt 30 ]; do
@@ -129,6 +115,7 @@ while [ "$attempt" -lt 30 ]; do
 		--json databaseId --jq '.[0].databaseId // empty')
 	if [ -n "$run_id" ]; then
 		gh run watch "$run_id" --exit-status
+		install_published
 		exit
 	fi
 	attempt=$((attempt + 1))
