@@ -1,7 +1,7 @@
 format = 1
 prefix = "TASK"
 project = "make-mate"
-chitty_version = "0.15.0"
+chitty_version = "0.16.0"
 workflow = "runner"
 autocommit = true
 review = true
